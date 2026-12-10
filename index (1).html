@@ -1,0 +1,1413 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>НЭТИ Маркет — доска объявлений НГТУ</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=Unbounded:wght@600;800&display=swap" rel="stylesheet">
+<script>
+tailwind.config = { theme: { extend: { colors: {
+  nstu: { green: '#0b7a4b', 'green-hover': '#096640', red: '#d93a2b' },
+  vk: { blue: '#0077ff', 'blue-hover': '#0066dd' } },
+  fontFamily: { sans: ['Golos Text', 'sans-serif'], display: ['Unbounded', 'Golos Text', 'sans-serif'] } } } }
+</script>
+<style>
+:root {
+  --ink: #0f2419;
+  --ink-muted: #52665b;
+  --green: #0b7a4b;
+  --green-bright: #10b981;
+  --vk: #0077ff;
+  --red: #ef4444;
+  --glass-bg: rgba(255, 255, 255, 0.66);
+  --glass-bg-strong: rgba(255, 255, 255, 0.82);
+  --glass-border: rgba(255, 255, 255, 0.75);
+  --glass-shadow: 0 10px 34px -8px rgba(15, 36, 25, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+* { -webkit-tap-highlight-color: transparent; }
+
+body {
+  font-family: 'Golos Text', -apple-system, BlinkMacSystemFont, sans-serif;
+  color: var(--ink);
+  background: #edf4f0;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Живой фон для эффекта матового стекла */
+.ambient-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background: radial-gradient(circle at 20% 10%, rgba(16, 185, 129, 0.12), transparent 45%),
+              radial-gradient(circle at 85% 20%, rgba(56, 189, 248, 0.14), transparent 45%),
+              linear-gradient(180deg, #eef5f1 0%, #e7eff4 55%, #eef2f6 100%);
+}
+.orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(72px);
+  opacity: 0.65;
+  animation: floatOrb 18s ease-in-out infinite alternate;
+  will-change: transform;
+}
+.orb-1 { width: 420px; height: 420px; background: rgba(16, 185, 129, 0.28); top: -100px; left: -80px; }
+.orb-2 { width: 380px; height: 380px; background: rgba(56, 189, 248, 0.24); top: 18%; right: -90px; animation-delay: -5s; animation-duration: 22s; }
+.orb-3 { width: 460px; height: 460px; background: rgba(167, 139, 250, 0.2); bottom: -120px; left: 22%; animation-delay: -10s; animation-duration: 25s; }
+
+@keyframes floatOrb {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(35px, 25px, 0) scale(1.08); }
+  100% { transform: translate3d(-25px, 45px, 0) scale(0.95); }
+}
+
+h1, h2 { font-family: 'Unbounded', 'Golos Text', sans-serif; letter-spacing: -0.025em; }
+:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.line-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.line-clamp-3 { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* Универсальный iOS Glass */
+.glass {
+  background: var(--glass-bg);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+}
+
+/* Шапка */
+.glass-header {
+  background: rgba(255, 255, 255, 0.68);
+  backdrop-filter: blur(24px) saturate(190%);
+  -webkit-backdrop-filter: blur(24px) saturate(190%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.75);
+  box-shadow: 0 4px 24px rgba(15, 36, 25, 0.05);
+  transition: background 0.3s var(--spring), box-shadow 0.3s var(--spring);
+}
+.logo {
+  font-family: 'Unbounded', sans-serif;
+  font-weight: 800;
+  font-size: 14px;
+  background: linear-gradient(135deg, #10b981 0%, #0b7a4b 100%);
+  color: #fff;
+  padding: 8px 11px;
+  border-radius: 14px;
+  box-shadow: 0 6px 16px -4px rgba(11, 122, 75, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  transition: transform 0.3s var(--bounce);
+}
+.logo-wrap:hover .logo { transform: scale(1.06) rotate(-3deg); }
+
+.nav-pill-group {
+  background: rgba(15, 36, 25, 0.05);
+  padding: 4px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+}
+.navtab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 15px;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 13.5px;
+  white-space: nowrap;
+  color: var(--ink-muted);
+  transition: all 0.28s var(--spring);
+}
+.navtab:hover { color: var(--ink); background: rgba(255, 255, 255, 0.45); }
+.navtab.active-tab {
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--ink);
+  box-shadow: 0 4px 14px rgba(15, 36, 25, 0.08), inset 0 1px 0 #fff;
+}
+
+.btn-post {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: linear-gradient(135deg, #0b7a4b 0%, #059669 100%);
+  color: #fff;
+  font-weight: 600;
+  font-size: 13.5px;
+  padding: 10px 16px;
+  border-radius: 14px;
+  white-space: nowrap;
+  box-shadow: 0 8px 20px -5px rgba(11, 122, 75, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  transition: transform 0.25s var(--bounce), box-shadow 0.25s var(--spring), filter 0.2s;
+}
+.btn-post:hover { transform: translateY(-2px); box-shadow: 0 12px 24px -5px rgba(11, 122, 75, 0.55); filter: brightness(1.04); }
+.btn-post:active { transform: scale(0.96); }
+
+#user-header-widget > div, #user-header-widget > button {
+  background: rgba(255, 255, 255, 0.72) !important;
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 4px 12px rgba(15, 36, 25, 0.06);
+  transition: transform 0.25s var(--bounce), background 0.2s;
+}
+#user-header-widget > div:hover, #user-header-widget > button:hover {
+  background: rgba(255, 255, 255, 0.92) !important;
+  transform: translateY(-1px);
+}
+
+/* Герой-окна разделов */
+.hero {
+  position: relative;
+  overflow: hidden;
+  border-radius: 28px;
+  background: linear-gradient(135deg, #064e3b 0%, #0b7a4b 52%, #0d9488 100%);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  box-shadow: 0 22px 48px -14px rgba(6, 78, 59, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+.hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 18% 25%, rgba(255, 255, 255, 0.2) 0%, transparent 45%),
+              radial-gradient(circle at 82% 80%, rgba(167, 243, 208, 0.22) 0%, transparent 50%);
+  pointer-events: none;
+}
+.hero h1 { font-weight: 800; font-size: clamp(1.7rem, 3.6vw, 2.85rem); line-height: 1.08; color: #fff; text-shadow: 0 2px 16px rgba(0, 0, 0, 0.12); }
+
+.workshop-hero {
+  position: relative;
+  overflow: hidden;
+  border-radius: 28px;
+  background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 48%, #0f766e 100%);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: 0 22px 48px -14px rgba(15, 23, 42, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+.workshop-hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 15% 20%, rgba(56, 189, 248, 0.22) 0%, transparent 45%),
+              radial-gradient(circle at 85% 75%, rgba(16, 185, 129, 0.2) 0%, transparent 50%);
+  pointer-events: none;
+}
+.workshop-hero h1 { font-weight: 800; font-size: clamp(1.65rem, 3.4vw, 2.6rem); line-height: 1.1; color: #fff; }
+
+.mylistings-hero {
+  position: relative;
+  overflow: hidden;
+  border-radius: 28px;
+  background: linear-gradient(135deg, #1e293b 0%, #312e81 55%, #0b7a4b 100%);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  box-shadow: 0 22px 48px -14px rgba(49, 46, 129, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+.mylistings-hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 80% 20%, rgba(167, 139, 250, 0.24) 0%, transparent 45%),
+              radial-gradient(circle at 15% 85%, rgba(16, 185, 129, 0.2) 0%, transparent 50%);
+  pointer-events: none;
+}
+.glass-dark-card {
+  background: rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(22px) saturate(180%);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 22px;
+  box-shadow: 0 16px 36px -10px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+.sticker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-weight: 600;
+  font-size: 13px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+}
+.live-dot {
+  width: 8px; height: 8px; border-radius: 50%; background: #4ade80;
+  box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.7);
+  animation: pulseDot 2s infinite;
+}
+@keyframes pulseDot {
+  0% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.7); }
+  70% { box-shadow: 0 0 0 8px rgba(74, 222, 128, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0); }
+}
+
+.searchbox {
+  background: rgba(255, 255, 255, 0.76);
+  backdrop-filter: blur(28px) saturate(190%);
+  -webkit-backdrop-filter: blur(28px) saturate(190%);
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  border-radius: 24px;
+  padding: 18px;
+  box-shadow: 0 24px 48px -12px rgba(6, 78, 59, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  transition: transform 0.35s var(--spring), box-shadow 0.35s var(--spring);
+}
+.searchbox:focus-within {
+  transform: translateY(-2px);
+  box-shadow: 0 28px 56px -12px rgba(6, 78, 59, 0.42), inset 0 1px 0 rgba(255, 255, 255, 1);
+}
+
+/* Поля ввода */
+input:not([type=file]):not([type=hidden]), select, textarea {
+  border: 1px solid rgba(15, 36, 25, 0.12) !important;
+  border-radius: 14px !important;
+  background: rgba(255, 255, 255, 0.8) !important;
+  transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+}
+input:not([type=file]):not([type=hidden]):focus, select:focus, textarea:focus {
+  outline: none;
+  background: #fff !important;
+  border-color: rgba(11, 122, 75, 0.5) !important;
+  box-shadow: 0 0 0 4px rgba(11, 122, 75, 0.12) !important;
+}
+
+/* Категории-пилюли */
+.cat-m-btn, .cat-w-btn {
+  border: 1px solid rgba(255, 255, 255, 0.8) !important;
+  background: rgba(255, 255, 255, 0.65) !important;
+  backdrop-filter: blur(14px);
+  color: var(--ink) !important;
+  font-weight: 600 !important;
+  box-shadow: 0 4px 12px rgba(15, 36, 25, 0.04);
+  transition: all 0.25s var(--spring);
+}
+.cat-m-btn:hover, .cat-w-btn:hover {
+  background: rgba(255, 255, 255, 0.9) !important;
+  transform: translateY(-1px);
+}
+.cat-m-btn.bg-nstu-green, .cat-w-btn.bg-nstu-green {
+  background: linear-gradient(135deg, #0b7a4b 0%, #059669 100%) !important;
+  color: #fff !important;
+  border-color: transparent !important;
+  box-shadow: 0 8px 18px -4px rgba(11, 122, 75, 0.4) !important;
+}
+
+/* Секции и анимация переключения */
+.tab-section { animation: sectionFade 0.35s var(--spring) both; }
+@keyframes sectionFade {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Карточка объявления (iOS Glass Card) */
+.flyer-wrap {
+  animation: cardIn 0.45s var(--spring) both;
+  animation-delay: calc(var(--i, 0) * 38ms);
+}
+@keyframes cardIn {
+  from { opacity: 0; transform: translateY(18px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.flyer {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: rgba(255, 255, 255, 0.66);
+  backdrop-filter: blur(22px) saturate(180%);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 24px;
+  box-shadow: 0 10px 30px -8px rgba(15, 36, 25, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  overflow: hidden;
+  transition: transform 0.35s var(--spring), box-shadow 0.35s var(--spring), background 0.3s;
+}
+.flyer:hover {
+  transform: translateY(-6px);
+  background: rgba(255, 255, 255, 0.84);
+  box-shadow: 0 22px 44px -10px rgba(15, 36, 25, 0.14), inset 0 1px 0 #fff;
+}
+
+.flyer-img {
+  position: relative;
+  height: 184px;
+  overflow: hidden;
+  cursor: pointer;
+  background: rgba(15, 36, 25, 0.04);
+}
+.flyer-img img {
+  width: 100%; height: 100%; object-fit: cover;
+  transition: transform 0.55s var(--spring);
+}
+.flyer:hover .flyer-img img { transform: scale(1.06); }
+
+.price-tag {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  background: rgba(15, 23, 42, 0.72);
+  backdrop-filter: blur(14px) saturate(180%);
+  -webkit-backdrop-filter: blur(14px) saturate(180%);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 12px;
+  padding: 5px 11px;
+  font-family: 'Unbounded', sans-serif;
+  font-weight: 700;
+  font-size: 13.5px;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+}
+
+.stamp {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  background: rgba(15, 23, 42, 0.35); backdrop-filter: blur(6px);
+}
+.stamp span {
+  border: 2px solid rgba(255, 255, 255, 0.65); color: #fff;
+  font-family: 'Unbounded', sans-serif; font-weight: 700; font-size: 15px;
+  padding: 6px 16px; border-radius: 12px; transform: rotate(-8deg);
+  background: rgba(239, 68, 68, 0.85); backdrop-filter: blur(10px);
+  box-shadow: 0 8px 20px rgba(239, 68, 68, 0.35);
+}
+
+.flyer-body { padding: 14px 16px 12px; }
+.chip {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 11.5px; font-weight: 600;
+  background: var(--tone-bg, rgba(15, 36, 25, 0.07));
+  color: var(--tone-text, var(--ink));
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  border-radius: 999px;
+  padding: 3px 10px;
+  margin-bottom: 8px;
+}
+.flyer-body h3 { font-weight: 700; font-size: 15.5px; line-height: 1.3; cursor: pointer; transition: color 0.2s; }
+.flyer-body h3:hover { color: var(--green); }
+.flyer-body p { font-size: 13px; margin-top: 6px; color: var(--ink-muted); }
+.flyer-meta { display: flex; flex-wrap: wrap; gap: 6px 12px; margin-top: 10px; font-size: 12px; font-weight: 500; color: var(--ink-muted); }
+
+.strip {
+  margin-top: auto;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 12px 16px;
+  background: rgba(255, 255, 255, 0.45);
+  border-top: 1px solid rgba(15, 36, 25, 0.06);
+}
+.vk-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: linear-gradient(135deg, #0077ff 0%, #0062d6 100%);
+  color: #fff; font-weight: 600; font-size: 12.5px;
+  padding: 7px 13px; border-radius: 11px;
+  box-shadow: 0 6px 14px -4px rgba(0, 119, 255, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  white-space: nowrap;
+  transition: transform 0.2s var(--bounce), box-shadow 0.2s;
+}
+.vk-btn:hover { transform: translateY(-1px); box-shadow: 0 8px 18px -4px rgba(0, 119, 255, 0.55); }
+.vk-btn:active { transform: scale(0.95); }
+
+.icon-btn {
+  padding: 7px 11px; border: 1px solid rgba(15, 36, 25, 0.1);
+  border-radius: 11px; background: rgba(255, 255, 255, 0.8);
+  font-size: 12.5px; font-weight: 600;
+  transition: all 0.2s var(--spring);
+}
+.icon-btn:hover { background: #fff; transform: translateY(-1px); box-shadow: 0 4px 10px rgba(15, 36, 25, 0.07); }
+.icon-btn:active { transform: scale(0.95); }
+
+/* Модальные окна (iOS Frosted Sheets) */
+.modal-backdrop {
+  background: rgba(15, 23, 42, 0.32);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  opacity: 0;
+  transition: opacity 0.26s var(--spring);
+}
+.modal-backdrop.modal-open { opacity: 1; }
+.modal-card {
+  background: rgba(255, 255, 255, 0.78) !important;
+  backdrop-filter: blur(32px) saturate(200%) !important;
+  -webkit-backdrop-filter: blur(32px) saturate(200%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.85) !important;
+  border-radius: 28px !important;
+  box-shadow: 0 30px 70px -15px rgba(15, 23, 42, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
+  transform: scale(0.93) translateY(16px);
+  opacity: 0;
+  transition: transform 0.34s var(--spring), opacity 0.26s var(--spring);
+}
+.modal-backdrop.modal-open .modal-card {
+  transform: scale(1) translateY(0);
+  opacity: 1;
+}
+.modal-close {
+  width: 32px; height: 32px; border-radius: 50%;
+  background: rgba(15, 36, 25, 0.06);
+  display: flex; align-items: center; justify-content: center;
+  color: var(--ink-muted);
+  transition: background 0.2s, transform 0.2s;
+}
+.modal-close:hover { background: rgba(15, 36, 25, 0.12); color: var(--ink); transform: scale(1.06); }
+
+/* Мастерская и ИИ-мастер */
+.workshop-banner {
+  background: linear-gradient(135deg, #064e3b 0%, #0b7a4b 60%, #0f766e 100%);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 24px;
+  box-shadow: 0 18px 40px -12px rgba(6, 78, 59, 0.35);
+}
+.ai-panel {
+  max-width: 880px;
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(26px) saturate(185%);
+  -webkit-backdrop-filter: blur(26px) saturate(185%);
+  border: 1px solid rgba(255, 255, 255, 0.82);
+  border-radius: 26px;
+  box-shadow: 0 18px 44px -12px rgba(15, 36, 25, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  padding: 20px;
+}
+.ai-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.ai-messages {
+  height: 340px; overflow-y: auto;
+  border: 1px solid rgba(15, 36, 25, 0.08);
+  border-radius: 18px;
+  background: rgba(241, 246, 243, 0.65);
+  padding: 14px; display: flex; flex-direction: column; gap: 10px;
+}
+.msg {
+  max-width: 86%; padding: 10px 14px; border-radius: 18px;
+  font-size: 14px; line-height: 1.5; white-space: pre-wrap; word-break: break-word;
+  animation: msgIn 0.28s var(--spring) both;
+}
+@keyframes msgIn { from { opacity: 0; transform: translateY(8px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+.msg.user {
+  align-self: flex-end;
+  background: linear-gradient(135deg, #0b7a4b 0%, #059669 100%);
+  color: #fff; border-bottom-right-radius: 6px;
+  box-shadow: 0 6px 16px -4px rgba(11, 122, 75, 0.35);
+}
+.msg.assistant {
+  align-self: flex-start;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  border-bottom-left-radius: 6px;
+  box-shadow: 0 4px 12px rgba(15, 36, 25, 0.05);
+}
+.msg img { max-height: 130px; border-radius: 12px; margin-bottom: 6px; display: block; }
+.msg code { background: rgba(15, 36, 25, 0.07); padding: 1px 5px; border-radius: 6px; }
+.ai-row { display: flex; gap: 8px; align-items: flex-end; margin-top: 12px; }
+.ai-row textarea { flex: 1; resize: none; padding: 10px 14px; font-size: 14px; max-height: 110px; }
+.ai-quick {
+  border: 1px solid rgba(15, 36, 25, 0.1); border-radius: 999px;
+  background: rgba(255, 255, 255, 0.78); font-size: 12px; font-weight: 600; padding: 6px 12px;
+  transition: all 0.2s var(--spring);
+}
+.ai-quick:hover { background: #fff; transform: translateY(-1px); box-shadow: 0 4px 10px rgba(15, 36, 25, 0.06); }
+.ai-note {
+  background: rgba(254, 226, 226, 0.75); border: 1px solid rgba(239, 68, 68, 0.25);
+  border-radius: 14px; padding: 10px 14px; font-size: 13px; margin-bottom: 12px; color: #991b1b;
+}
+.ai-dot-on { background: rgba(16, 185, 129, 0.16); color: #065f46; }
+.ai-dot-off { background: rgba(239, 68, 68, 0.14); color: #991b1b; }
+
+/* Мои объявления профиль-карточка */
+.glass-panel {
+  background: var(--glass-bg);
+  backdrop-filter: blur(22px) saturate(180%);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  border: 1px solid var(--glass-border);
+  border-radius: 24px;
+  box-shadow: var(--glass-shadow);
+}
+
+/* iOS Dynamic Pill Toast */
+#toast {
+  background: rgba(15, 23, 42, 0.84) !important;
+  backdrop-filter: blur(22px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(180%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  border-radius: 999px !important;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.28) !important;
+  transform: translateY(16px) scale(0.95);
+  opacity: 0;
+  transition: transform 0.32s var(--bounce), opacity 0.25s ease;
+}
+#toast.toast-show {
+  transform: translateY(0) scale(1);
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+</style>
+</head>
+<body class="min-h-screen flex flex-col">
+<div class="ambient-bg" aria-hidden="true">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+</div>
+
+<header class="glass-header sticky top-0 z-30">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex items-center justify-between h-16 gap-4">
+      <div class="logo-wrap flex items-center gap-3 cursor-pointer select-none shrink-0" onclick="switchMainTab('market')">
+        <div class="logo">НЭТИ</div>
+        <div class="whitespace-nowrap">
+          <span class="font-display font-extrabold text-lg block leading-tight">Маркет</span>
+          <span class="text-[11px] text-slate-500 font-medium hidden lg:block">доска объявлений НГТУ</span>
+        </div>
+      </div>
+      <nav class="hidden lg:flex items-center gap-1 nav-pill-group">
+        <button id="nav-market" onclick="switchMainTab('market')" class="navtab active-tab"><i class="fa-solid fa-store"></i> Маркетплейс</button>
+        <button id="nav-workshop" onclick="switchMainTab('workshop')" class="navtab"><i class="fa-solid fa-screwdriver-wrench"></i> Мастерская</button>
+        <button id="nav-mylistings" onclick="switchMainTab('mylistings')" class="navtab"><i class="fa-solid fa-list-check"></i> Мои объявления
+          <span id="my-listings-badge" class="hidden px-1.5 py-0.5 text-[10px] bg-nstu-red text-white rounded-full font-bold leading-none">0</span></button>
+      </nav>
+      <div class="flex items-center gap-2.5 shrink-0">
+        <button onclick="openListingModal()" class="btn-post"><i class="fa-solid fa-plus"></i><span class="hidden sm:inline">Подать объявление</span></button>
+        <div id="user-header-widget"></div>
+      </div>
+    </div>
+  </div>
+  <div class="lg:hidden flex border-t border-white/60 bg-white/50 backdrop-blur-md justify-around py-2">
+    <button onclick="switchMainTab('market')" class="flex flex-col items-center text-xs font-semibold text-slate-700"><i class="fa-solid fa-store text-base mb-0.5"></i> Маркет</button>
+    <button onclick="switchMainTab('workshop')" class="flex flex-col items-center text-xs font-semibold text-slate-700"><i class="fa-solid fa-screwdriver-wrench text-base mb-0.5"></i> Мастерская</button>
+    <button onclick="switchMainTab('mylistings')" class="flex flex-col items-center text-xs font-semibold text-slate-700"><i class="fa-solid fa-list-check text-base mb-0.5"></i> Мои</button>
+    <button onclick="openProfileModal()" class="flex flex-col items-center text-xs font-semibold text-vk-blue"><i class="fa-brands fa-vk text-base mb-0.5"></i> Профиль</button>
+  </div>
+</header>
+
+<main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-8">
+
+  <div id="server-error" class="hidden mb-6 glass border border-rose-300/60 bg-rose-50/80 text-rose-700 text-sm rounded-2xl p-4 shadow-sm">
+    Нет связи с сервером. Запустите его командой <b>node server.js</b> и откройте сайт по адресу <b>http://localhost:3000</b>.
+  </div>
+
+  <section id="sec-market" class="space-y-6 tab-section">
+    <div class="hero px-6 sm:px-8 py-8 md:py-11">
+      <div class="md:flex md:items-center md:justify-between gap-8 relative z-10">
+        <div class="mb-6 md:mb-0 max-w-2xl">
+          <span class="sticker mb-4"><span class="live-dot"></span> Сейчас на доске: <b id="hero-count">0</b></span>
+          <h1 class="mt-3">Купи у своих. Продай своим. Обменяйся в общаге.</h1>
+          <p class="mt-3.5 text-emerald-50/90 text-sm sm:text-base max-w-lg leading-relaxed">Конспекты, микроволновки, мониторы и нужные вещи от студентов. Всё рядом — в общежитиях и корпусах.</p>
+        </div>
+        <div class="searchbox w-full md:max-w-md shrink-0">
+          <label for="globalSearch" class="block font-bold text-sm mb-2.5 text-slate-800">Что ищешь?</label>
+          <div class="relative mb-3">
+            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3.5 text-slate-400"></i>
+            <input id="globalSearch" type="text" oninput="renderAll()" placeholder="микроволновка, конспекты, монитор" class="w-full pl-10 pr-4 py-2.5 text-sm">
+          </div>
+          <select id="locationFilter" onchange="renderAll()" class="w-full py-2.5 px-3 text-sm">
+            <option value="all">Все общежития и корпуса</option>
+            <option value="общ">Общежития</option>
+            <option value="корпус">Учебные корпуса</option>
+            <option value="рэф">РЭФ</option>
+            <option value="автф">АВТФ</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2 overflow-x-auto pb-2">
+      <button onclick="filterMarketCat('all', this)" class="cat-m-btn border border-nstu-green bg-nstu-green text-white text-sm font-medium px-4 py-2 rounded-full whitespace-nowrap">Все товары</button>
+      <button onclick="filterMarketCat('electronics', this)" class="cat-m-btn border border-slate-300 bg-white text-slate-700 text-sm font-medium px-4 py-2 rounded-full whitespace-nowrap">Электроника</button>
+      <button onclick="filterMarketCat('home', this)" class="cat-m-btn border border-slate-300 bg-white text-slate-700 text-sm font-medium px-4 py-2 rounded-full whitespace-nowrap">Быт и Общага</button>
+      <button onclick="filterMarketCat('clothes', this)" class="cat-m-btn border border-slate-300 bg-white text-slate-700 text-sm font-medium px-4 py-2 rounded-full whitespace-nowrap">Одежда</button>
+    </div>
+    <div class="flex items-center justify-between border-b border-slate-900/10 pb-3">
+      <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2.5">Предложения студентов <span id="market-count-badge" class="text-xs bg-white/80 border border-white text-slate-700 font-semibold px-2.5 py-0.5 rounded-full shadow-sm">0</span></h2>
+      <select id="priceSort" onchange="renderAll()" class="text-sm rounded-xl px-3 py-1.5">
+        <option value="newest">Сначала новые</option><option value="cheap">Сначала дешевле</option><option value="expensive">Сначала дороже</option>
+      </select>
+    </div>
+    <div id="market-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"></div>
+  </section>
+
+  <section id="sec-workshop" class="space-y-6 hidden tab-section">
+    <div class="workshop-hero px-6 sm:px-8 py-8 md:py-10 text-white">
+      <div class="md:flex md:items-center md:justify-between gap-8 relative z-10">
+        <div class="mb-6 md:mb-0 max-w-2xl">
+          <div class="sticker mb-4"><i class="fa-solid fa-screwdriver-wrench text-sky-300"></i> Студенческий сервис ремонта</div>
+          <h1>Нужно починить технику или настроить ноутбук?</h1>
+          <p class="text-slate-200/90 text-sm sm:text-base mt-3 max-w-xl leading-relaxed">Находи студентов-умельцев в кампусе: чистка ПК, замена разъёмов, пайка, настройка софта и быстрый ремонт в общагах.</p>
+        </div>
+        <div class="glass-dark-card p-5 w-full md:max-w-sm shrink-0 space-y-3">
+          <div class="text-xs font-semibold uppercase tracking-wider text-sky-200">Быстрые действия</div>
+          <button onclick="openListingModal('workshop')" class="w-full bg-white/95 hover:bg-white text-slate-900 font-bold px-4 py-3 rounded-2xl text-sm shadow-lg transition-transform hover:-translate-y-0.5 active:scale-95 flex items-center justify-center gap-2"><i class="fa-solid fa-bullhorn text-nstu-green"></i> Оставить заявку на ремонт</button>
+          <button onclick="document.querySelector('.ai-panel').scrollIntoView({behavior:'smooth'})" class="w-full bg-white/15 hover:bg-white/25 text-white border border-white/25 font-semibold px-4 py-2.5 rounded-2xl text-sm transition flex items-center justify-center gap-2"><i class="fa-solid fa-wand-magic-sparkles text-emerald-300"></i> Спросить ИИ-мастера</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="ai-panel">
+      <div class="ai-head">
+        <div>
+          <h2 class="font-extrabold text-lg">ИИ-мастер</h2>
+          <p class="text-xs mt-1 text-slate-500">Опиши поломку или пришли фото.</p>
+        </div>
+        <span id="ai-status" class="chip" style="margin:0">проверяем...</span>
+      </div>
+      <div id="ai-offline" class="ai-note hidden">
+        <b>LM Studio не отвечает.</b> Откройте LM Studio, вкладка <b>Developer</b>, загрузите <b>qwen2.5-vl-7b-instruct</b> и нажмите <b>Start Server</b> (порт 1234). Потом обновите страницу.
+      </div>
+      <div id="ai-messages" class="ai-messages" aria-live="polite">
+        <div class="msg assistant">Привет! Я ИИ-мастер. Расскажи, что сломалось: что за вещь, что именно происходит и когда началось. Можно приложить фото.</div>
+      </div>
+      <div class="flex flex-wrap gap-2 mt-3" id="ai-quick-wrap">
+        <button type="button" class="ai-quick" onclick="aiSend('Ноутбук сильно греется и шумит. Что делать?')">Ноутбук греется</button>
+        <button type="button" class="ai-quick" onclick="aiSend('Телефон плохо заряжается, приходится шевелить кабель.')">Телефон плохо заряжается</button>
+        <button type="button" class="ai-quick" onclick="aiSend('Наушники играют только в одно ухо.')">Наушники в одно ухо</button>
+        <button type="button" class="ai-quick" onclick="aiSend('В общаге капает кран, как временно починить?')">Капает кран</button>
+      </div>
+      <div id="ai-attach" class="hidden mt-3 flex items-center gap-2 text-xs font-semibold">
+        <img id="ai-attach-img" class="h-12 rounded-xl border border-white shadow-sm" alt="">
+        <span>Фото прикреплено</span>
+        <button type="button" class="icon-btn" onclick="aiClearPhoto()"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="ai-row">
+        <label class="icon-btn cursor-pointer" title="Прикрепить фото"><i class="fa-solid fa-camera"></i>
+          <input type="file" accept="image/*" class="hidden" onchange="aiPickPhoto(this)"></label>
+        <textarea id="ai-input" rows="1" maxlength="2000" placeholder="Что сломалось?" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();aiSend();}"></textarea>
+        <button type="button" id="ai-send" class="btn-post" onclick="aiSend()"><i class="fa-solid fa-paper-plane"></i><span class="hidden sm:inline">Отправить</span></button>
+      </div>
+      <p class="text-[11px] mt-3 text-slate-500">ИИ может ошибаться. Не вскрывайте технику под напряжением и не чините проводку сами: обратитесь к коменданту или электрику.</p>
+    </div>
+
+    <div class="flex items-center gap-2 overflow-x-auto pb-2">
+      <button onclick="filterWorkshopCat('all', this)" class="cat-w-btn border border-nstu-green bg-nstu-green text-white text-sm font-medium px-4 py-2 rounded-full whitespace-nowrap">Все мастера и заявки</button>
+      <button onclick="filterWorkshopCat('offer', this)" class="cat-w-btn border border-slate-300 bg-white text-slate-700 text-sm font-medium px-4 py-2 rounded-full whitespace-nowrap">Услуги мастеров</button>
+      <button onclick="filterWorkshopCat('request', this)" class="cat-w-btn border border-slate-300 bg-white text-slate-700 text-sm font-medium px-4 py-2 rounded-full whitespace-nowrap">Заявки на ремонт</button>
+    </div>
+    <div id="workshop-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+  </section>
+
+  <section id="sec-mylistings" class="space-y-6 hidden tab-section">
+    <div class="mylistings-hero px-6 sm:px-8 py-8 text-white">
+      <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div class="flex items-center gap-4">
+          <div id="my-profile-avatar"></div>
+          <div>
+            <span class="sticker mb-2"><i class="fa-solid fa-user-check text-emerald-300"></i> Личный кабинет</span>
+            <h2 id="my-profile-name" class="text-2xl font-bold text-white"></h2>
+            <p id="my-profile-vklink" class="text-xs text-slate-200/80 font-mono mt-0.5"></p>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-3">
+          <button onclick="openListingModal()" class="bg-white/95 hover:bg-white text-slate-900 font-bold px-4 py-2.5 rounded-2xl text-sm shadow-lg transition-transform hover:-translate-y-0.5 active:scale-95 flex items-center gap-1.5"><i class="fa-solid fa-plus text-nstu-green"></i> Новое объявление</button>
+          <button onclick="openProfileModal()" class="bg-white/15 hover:bg-white/25 border border-white/25 text-white font-semibold px-4 py-2.5 rounded-2xl text-sm transition flex items-center gap-1.5"><i class="fa-solid fa-user-pen"></i> Сменить профиль</button>
+        </div>
+      </div>
+    </div>
+    <div class="border-b border-slate-900/10 pb-3">
+      <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">Управление моими объявлениями <span id="my-count" class="text-xs bg-white/80 border border-white text-slate-700 px-2.5 py-0.5 rounded-full font-semibold shadow-sm">0</span></h3>
+    </div>
+    <div id="mylistings-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+  </section>
+</main>
+
+<!-- ПРОФИЛЬ -->
+<div id="modal-profile" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop" onclick="if(event.target===this)closeModal('modal-profile')">
+  <div class="modal-card max-w-sm w-full p-6 relative">
+    <button onclick="closeModal('modal-profile')" class="modal-close absolute top-4 right-4"><i class="fa-solid fa-xmark"></i></button>
+    <div class="w-14 h-14 bg-gradient-to-br from-[#0077ff] to-[#0055cc] text-white rounded-2xl flex items-center justify-center mx-auto mb-3 text-2xl shadow-lg shadow-blue-500/25"><i class="fa-brands fa-vk"></i></div>
+    <h3 class="text-xl font-bold text-slate-900 text-center mb-1">Ваш профиль</h3>
+    <p id="profile-hint" class="text-xs text-slate-500 text-center mb-5">Укажите имя и ссылку на ВКонтакте: по ней покупатели смогут вам написать.</p>
+    <form onsubmit="handleProfileSubmit(event)" class="space-y-4">
+      <div>
+        <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Имя и Фамилия</label>
+        <input type="text" id="vk-input-name" required maxlength="60" placeholder="Например: Никита Игнатов" class="w-full p-2.5 text-sm">
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Короткое имя или ссылка VK</label>
+        <input type="text" id="vk-input-username" required maxlength="80" placeholder="vk.com/ignatov_nstu или id123456" class="w-full p-2.5 text-sm">
+      </div>
+      <button type="submit" class="w-full vk-btn justify-center py-3 text-sm rounded-xl">Сохранить профиль</button>
+    </form>
+    <div class="mt-4 text-[11px] text-slate-400 text-center">Профиль хранится в вашем браузере.</div>
+  </div>
+</div>
+
+<!-- ОБЪЯВЛЕНИЕ -->
+<div id="modal-listing" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop" onclick="if(event.target===this)closeModal('modal-listing')">
+  <div class="modal-card max-w-lg w-full p-6 relative max-h-[90vh] overflow-y-auto">
+    <button onclick="closeModal('modal-listing')" class="modal-close absolute top-4 right-4"><i class="fa-solid fa-xmark"></i></button>
+    <h3 id="listing-modal-title" class="text-xl font-bold text-slate-900 mb-1">Создать объявление</h3>
+    <p class="text-xs text-slate-500 mb-5">Объявление увидят студенты, которые открыли этот сайт</p>
+    <form id="form-listing" onsubmit="handleSaveListing(event)" class="space-y-4">
+      <input type="hidden" id="edit-listing-id" value="">
+      <div>
+        <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Раздел публикации</label>
+        <select id="form-section" class="w-full p-2.5 text-sm">
+          <option value="market">Маркетплейс (продажа товара)</option>
+          <option value="workshop-offer">Мастерская (предлагаю ремонт / услуги)</option>
+          <option value="workshop-request">Мастерская (нужен ремонт / помощь)</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Заголовок</label>
+        <input type="text" id="form-title" required maxlength="120" placeholder="Например: Настольная лампа в общагу" class="w-full p-2.5 text-sm">
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Категория</label>
+          <select id="form-category" class="w-full p-2.5 text-sm">
+            <option value="electronics">Электроника</option>
+            <option value="home">Быт и Общага</option><option value="clothes">Одежда</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Цена / Бюджет (₽)</label>
+          <input type="number" id="form-price" required min="0" placeholder="500" class="w-full p-2.5 text-sm">
+        </div>
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Локация в НГТУ</label>
+        <select id="form-location" class="w-full p-2.5 text-sm">
+          <option>Общежитие №5 (АВТФ)</option><option>Общежитие №4 (РЭФ)</option><option>Общежитие №6 (ФЛА)</option>
+          <option>Общежитие №2 (ФПМИ)</option><option>Общежитие №1 (ФЭЭ)</option>
+          <option>Учебный корпус №2</option><option>Учебный корпус №4</option><option>Главный корпус НГТУ</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Описание</label>
+        <textarea id="form-desc" rows="3" required maxlength="1500" placeholder="Состояние товара, дефекты или нужные работы..." class="w-full p-2.5 text-sm"></textarea>
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Фото</label>
+        <input type="file" id="form-file" accept="image/*" onchange="previewFile()" class="w-full text-sm text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:bg-slate-900/5 file:text-slate-700 file:font-semibold hover:file:bg-slate-900/10">
+        <img id="form-preview" class="hidden mt-2 h-28 rounded-2xl object-cover shadow-sm">
+        <div class="text-[11px] text-slate-400 mt-2 mb-1">Или выберите готовую картинку, если своего фото нет:</div>
+        <select id="form-image" class="w-full p-2.5 text-sm">
+          <option value="">— по умолчанию / оставить текущее —</option>
+          <option value="https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?auto=format&fit=crop&w=400&q=80">Книги / Конспекты</option>
+          <option value="https://images.unsplash.com/photo-1527443224154-c4a3942d3acf?auto=format&fit=crop&w=400&q=80">Монитор / Компьютер</option>
+          <option value="https://images.unsplash.com/photo-1574269909862-7e1d70bb8078?auto=format&fit=crop&w=400&q=80">Техника</option>
+          <option value="https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=400&q=80">Электроника / Пайка</option>
+          <option value="https://images.unsplash.com/photo-1556905055-8f358a7a47b2?auto=format&fit=crop&w=400&q=80">Одежда</option>
+        </select>
+      </div>
+      <div class="pt-2 flex justify-end gap-3">
+        <button type="button" onclick="closeModal('modal-listing')" class="icon-btn px-4 py-2.5">Отмена</button>
+        <button type="submit" id="save-btn" class="btn-post px-5 py-2.5">Сохранить</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ДЕТАЛИ -->
+<div id="modal-detail" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop" onclick="if(event.target===this)closeModal('modal-detail')">
+  <div class="modal-card max-w-lg w-full p-6 relative max-h-[90vh] overflow-y-auto">
+    <button onclick="closeModal('modal-detail')" class="modal-close absolute top-4 right-4 z-10"><i class="fa-solid fa-xmark"></i></button>
+    <div id="detail-content"></div>
+  </div>
+</div>
+
+<div id="toast" class="fixed bottom-6 right-6 text-white px-5 py-3 text-sm hidden items-center gap-3 z-50">
+  <i class="fa-solid fa-circle-check text-emerald-400 text-lg"></i><span id="toast-text"></span>
+</div>
+
+<footer class="bg-white/40 backdrop-blur-md border-t border-white/60 mt-12 py-6 text-xs text-slate-500 text-center">© 2026 Студенческая платформа НГТУ НЭТИ — учебный проект</footer>
+
+<script>
+// ---------- УТИЛИТЫ ----------
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cleanVk = (v) => String(v || '').replace(/^.*vk\.com\//, '').replace(/[^\w.]/g, '');
+const DEFAULT_IMG = 'https://images.unsplash.com/photo-1556905055-8f358a7a47b2?auto=format&fit=crop&w=400&q=80';
+
+function timeAgo(ts) {
+  const m = Math.floor((Date.now() - ts) / 60000);
+  if (m < 1) return 'Только что';
+  if (m < 60) return m + ' мин назад';
+  const h = Math.floor(m / 60); if (h < 24) return h + ' ч назад';
+  const d = Math.floor(h / 24); return d + ' дн назад';
+}
+function avatar(name, size = 'w-7 h-7 text-xs') {
+  const letter = esc((name || '?').trim().charAt(0).toUpperCase());
+  return `<div class="${size} rounded-full bg-vk-blue text-white font-bold flex items-center justify-center shrink-0">${letter}</div>`;
+}
+function vkLink(vk) {
+  // id123456 -> vk.com/id123456 ; короткое имя -> vk.com/name
+  return `https://vk.com/${esc(vk)}`;
+}
+
+// ---------- ДЕМО-ОБЪЯВЛЕНИЯ (для работы без сервера) ----------
+const DEMO_KEY = 'nstu_demo_listings_v1';
+let demoMode = false;
+function getDemoListings() {
+  const saved = localStorage.getItem(DEMO_KEY);
+  if (saved) {
+    try { return JSON.parse(saved); } catch {}
+  }
+  const now = Date.now();
+  const initial = [
+    {
+      id: 'demo-1',
+      type: 'market',
+      title: 'Монитор LG 24" IPS 75 Гц',
+      category: 'electronics',
+      price: 6800,
+      location: 'Общежитие №5 (АВТФ)',
+      desc: 'Отличный монитор для учёбы, кода и игр. Без битых пикселей, в комплекте кабель HDMI и блок питания. Можно проверить у меня в комнате.',
+      image: 'https://images.unsplash.com/photo-1527443224154-c4a3942d3acf?auto=format&fit=crop&w=600&q=80',
+      authorName: 'Артём Соколов',
+      authorVk: 'id1048291',
+      status: 'active',
+      createdAt: now - 14 * 60000
+    },
+    {
+      id: 'demo-2',
+      type: 'market',
+      title: 'Микроволновка Midea 20L в общагу',
+      category: 'home',
+      price: 2500,
+      location: 'Общежитие №4 (РЭФ)',
+      desc: 'Греет быстро и ровно, внутри чистая, тарелка целая. Продаю в связи с переездом на съёмную квартиру.',
+      image: 'https://images.unsplash.com/photo-1574269909862-7e1d70bb8078?auto=format&fit=crop&w=600&q=80',
+      authorName: 'Мария Кравцова',
+      authorVk: 'kravtsova_nstu',
+      status: 'active',
+      createdAt: now - 52 * 60000
+    },
+    {
+      id: 'demo-3',
+      type: 'market',
+      title: 'Худи оверсайз тёмно-зелёное (L)',
+      category: 'clothes',
+      price: 1400,
+      location: 'Главный корпус НГТУ',
+      desc: 'Плотный хлопок с начёсом, носил пару раз, состояние отличное. Подойдёт на рост 175–185 см.',
+      image: 'https://images.unsplash.com/photo-1556905055-8f358a7a47b2?auto=format&fit=crop&w=600&q=80',
+      authorName: 'Данил Орлов',
+      authorVk: 'orlov_d',
+      status: 'active',
+      createdAt: now - 3 * 3600000
+    },
+    {
+      id: 'demo-4',
+      type: 'market',
+      title: 'Настольная лампа Xiaomi с регулировкой яркости',
+      category: 'home',
+      price: 950,
+      location: 'Общежитие №2 (ФПМИ)',
+      desc: 'Три режима температуры света, не мерцает, подключается по USB-C. Идеально для ночной подготовки к сессии.',
+      image: 'https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=600&q=80',
+      authorName: 'Егор Власов',
+      authorVk: 'vlasov_fpmi',
+      status: 'active',
+      createdAt: now - 7 * 3600000
+    },
+    {
+      id: 'demo-5',
+      type: 'workshop-offer',
+      title: 'Чистка ноутбуков, замена термопасты и пайка разъёмов',
+      category: 'electronics',
+      price: 500,
+      location: 'Общежитие №5 (АВТФ)',
+      desc: 'Использую MX-4, чищу систему охлаждения от пыли, перепаиваю Type-C/DC-разъёмы, ставлю Windows/Linux и софт для лаб.',
+      image: 'https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=600&q=80',
+      authorName: 'Игорь Техник',
+      authorVk: 'igor_fix_nstu',
+      status: 'active',
+      createdAt: now - 40 * 60000
+    },
+    {
+      id: 'demo-6',
+      type: 'workshop-request',
+      title: 'Нужно переобжать витую пару и настроить роутер',
+      category: 'electronics',
+      price: 300,
+      location: 'Общежитие №6 (ФЛА)',
+      desc: 'Перебит кабель у входа в комнату, нужен человек с обжимкой и коннекторами RJ-45.',
+      image: 'https://images.unsplash.com/photo-1544197150-b99a580bb7a8?auto=format&fit=crop&w=600&q=80',
+      authorName: 'Алина Белова',
+      authorVk: 'belova_fla',
+      status: 'active',
+      createdAt: now - 2 * 3600000
+    }
+  ];
+  localStorage.setItem(DEMO_KEY, JSON.stringify(initial));
+  return initial;
+}
+function saveDemoListings() {
+  localStorage.setItem(DEMO_KEY, JSON.stringify(listings));
+}
+
+// ---------- API ----------
+async function api(method, url, body) {
+  const res = await fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || 'Ошибка сервера');
+  return data;
+}
+async function loadListings() {
+  if (location.protocol === 'file:') {
+    demoMode = true;
+    listings = getDemoListings();
+    document.getElementById('server-error').classList.add('hidden');
+    renderAll();
+    return;
+  }
+  try {
+    listings = await api('GET', '/api/listings');
+    demoMode = false;
+    document.getElementById('server-error').classList.add('hidden');
+    renderAll();
+  } catch {
+    demoMode = true;
+    listings = getDemoListings();
+    document.getElementById('server-error').classList.add('hidden');
+    renderAll();
+  }
+}
+
+// ---------- СОСТОЯНИЕ ----------
+let listings = [];
+let currentUser = JSON.parse(localStorage.getItem('nstu_profile') || 'null');
+let currentMarketCategory = 'all', currentWorkshopCategory = 'all';
+
+window.onload = () => {
+  renderUserHeader();
+  loadListings();
+  setInterval(loadListings, 15000); // подтягиваем новые объявления других студентов
+  if (!currentUser) openProfileModal(true);
+};
+
+function renderUserHeader() {
+  const w = document.getElementById('user-header-widget');
+  if (currentUser) {
+    w.innerHTML = `<div onclick="openProfileModal()" class="flex items-center gap-2 cursor-pointer bg-slate-100 hover:bg-slate-200 p-1.5 pr-3 rounded-full whitespace-nowrap">
+      ${avatar(currentUser.name)}<span class="text-xs font-semibold text-slate-800 hidden lg:inline">${esc(currentUser.name)}</span></div>`;
+    document.getElementById('my-profile-name').textContent = currentUser.name;
+    document.getElementById('my-profile-vklink').textContent = 'vk.com/' + currentUser.vk;
+    document.getElementById('my-profile-avatar').innerHTML = avatar(currentUser.name, 'w-14 h-14 text-xl');
+  } else {
+    w.innerHTML = `<button onclick="openProfileModal()" class="text-sm text-vk-blue font-semibold px-3.5 py-2 rounded-full whitespace-nowrap flex items-center gap-1.5"><i class="fa-brands fa-vk"></i> Профиль</button>`;
+    document.getElementById('my-profile-name').textContent = 'Гость';
+    document.getElementById('my-profile-vklink').textContent = 'Профиль не заполнен';
+    document.getElementById('my-profile-avatar').innerHTML = avatar('?', 'w-14 h-14 text-xl');
+  }
+}
+
+// ---------- МОДАЛКИ ----------
+const openModal = (id) => {
+  const m = document.getElementById(id);
+  m.classList.remove('hidden');
+  m.classList.add('flex');
+  requestAnimationFrame(() => m.classList.add('modal-open'));
+};
+function closeModal(id) {
+  const m = document.getElementById(id);
+  m.classList.remove('modal-open');
+  setTimeout(() => {
+    if (!m.classList.contains('modal-open')) {
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+  }, 260);
+}
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    ['modal-detail', 'modal-listing', 'modal-profile'].forEach(id => {
+      const m = document.getElementById(id);
+      if (m && m.classList.contains('modal-open')) closeModal(id);
+    });
+  }
+});
+
+function openProfileModal(first = false) {
+  document.getElementById('vk-input-name').value = currentUser ? currentUser.name : '';
+  document.getElementById('vk-input-username').value = currentUser ? currentUser.vk : '';
+  openModal('modal-profile');
+}
+function handleProfileSubmit(e) {
+  e.preventDefault();
+  const vk = cleanVk(document.getElementById('vk-input-username').value);
+  if (!vk) return showToast('Укажите корректную ссылку VK');
+  currentUser = { name: document.getElementById('vk-input-name').value.trim(), vk };
+  localStorage.setItem('nstu_profile', JSON.stringify(currentUser));
+  renderUserHeader(); renderAll(); closeModal('modal-profile');
+  showToast('Профиль сохранён');
+}
+
+function switchMainTab(tab) {
+  if (tab === 'workshop') checkAi();
+  ['market', 'workshop', 'mylistings'].forEach(t => {
+    document.getElementById('sec-' + t).classList.toggle('hidden', t !== tab);
+    document.getElementById('nav-' + t).classList.toggle('active-tab', t === tab);
+  });
+  loadListings();
+}
+
+// ---------- ФИЛЬТРЫ ----------
+function setActive(selector, btn) {
+  document.querySelectorAll(selector).forEach(b => {
+    b.classList.remove('bg-nstu-green', 'text-white', 'border-nstu-green');
+    b.classList.add('bg-white', 'text-slate-700', 'border-slate-300');
+  });
+  btn.classList.add('bg-nstu-green', 'text-white', 'border-nstu-green');
+  btn.classList.remove('bg-white', 'text-slate-700', 'border-slate-300');
+}
+function filterMarketCat(cat, btn) { currentMarketCategory = cat; setActive('.cat-m-btn', btn); renderAll(); }
+function filterWorkshopCat(cat, btn) { currentWorkshopCategory = cat; setActive('.cat-w-btn', btn); renderAll(); }
+
+function applyCommon(items) {
+  const q = document.getElementById('globalSearch').value.toLowerCase();
+  const loc = document.getElementById('locationFilter').value.toLowerCase();
+  return items.filter(i => (!q || i.title.toLowerCase().includes(q) || i.desc.toLowerCase().includes(q)) &&
+                           (loc === 'all' || i.location.toLowerCase().includes(loc)));
+}
+
+// ---------- РЕНДЕР ----------
+function renderAll() { renderMarketplace(); renderWorkshop(); renderMyListings(); const hc = document.getElementById('hero-count'); if (hc) hc.textContent = listings.length; }
+
+function emptyBlock(icon, text) {
+  return `<div class="col-span-full py-12 text-center"><i class="fa-solid ${icon} text-4xl mb-3"></i><p class="font-bold">${text}</p></div>`;
+}
+
+const TONE = {
+  books: { bg: 'rgba(254, 240, 138, 0.72)', text: '#854d0e' },
+  electronics: { bg: 'rgba(221, 214, 254, 0.72)', text: '#5b21b6' },
+  home: { bg: 'rgba(167, 243, 208, 0.72)', text: '#065f46' },
+  clothes: { bg: 'rgba(254, 205, 211, 0.72)', text: '#9f1239' }
+};
+const CAT_NAME = { books: 'Учебники', electronics: 'Электроника', home: 'Быт и общага', clothes: 'Одежда' };
+
+// Стеклянная карточка объявления в стиле iOS
+function flyer(i, strip, idx = 0) {
+  const tone = i.type === 'workshop-request'
+    ? { bg: 'rgba(254, 205, 211, 0.75)', text: '#9f1239' }
+    : i.type === 'workshop-offer'
+      ? { bg: 'rgba(167, 243, 208, 0.75)', text: '#065f46' }
+      : (TONE[i.category] || { bg: 'rgba(241, 245, 249, 0.8)', text: '#334155' });
+  const badge = i.type === 'workshop-offer' ? 'Мастер' : i.type === 'workshop-request' ? 'Ищу мастера' : (CAT_NAME[i.category] || 'Товар');
+  return `<div class="flyer-wrap" style="--i:${Math.min(idx, 12)}"><article class="flyer">
+    <div class="flyer-img" onclick="openDetailModal('${esc(i.id)}')">
+      <img src="${esc(i.image || DEFAULT_IMG)}" alt="" loading="lazy">
+      <span class="price-tag">${esc(i.price)} ₽</span>
+      ${i.status === 'sold' ? '<div class="stamp"><span>Продано</span></div>' : ''}
+    </div>
+    <div class="flyer-body">
+      <span class="chip" style="--tone-bg:${tone.bg};--tone-text:${tone.text}">${esc(badge)}</span>
+      <h3 class="line-clamp-2" onclick="openDetailModal('${esc(i.id)}')">${esc(i.title)}</h3>
+      <p class="line-clamp-2">${esc(i.desc)}</p>
+      <div class="flyer-meta"><span><i class="fa-solid fa-location-dot text-nstu-green"></i> ${esc(i.location)}</span><span><i class="fa-regular fa-clock"></i> ${timeAgo(i.createdAt)}</span></div>
+    </div>
+    <div class="strip">${strip}</div>
+  </article></div>`;
+}
+function vkStrip(i) {
+  const label = i.type === 'workshop-request' ? 'Откликнуться' : 'Написать';
+  return `<div class="flex items-center gap-2 min-w-0">${avatar(i.authorName, 'w-7 h-7 text-xs')}<span class="truncate text-xs font-semibold text-slate-700">${esc(i.authorName)}</span></div>
+    <a href="${vkLink(i.authorVk)}" target="_blank" rel="noopener" class="vk-btn"><i class="fa-brands fa-vk"></i> ${label}</a>`;
+}
+function myStrip(i) {
+  return `<button onclick="toggleListingStatus('${esc(i.id)}')" class="icon-btn"><i class="fa-solid fa-check"></i> ${i.status === 'sold' ? 'Вернуть' : 'Продано'}</button>
+    <div class="flex gap-2">
+      <button onclick="editListing('${esc(i.id)}')" class="icon-btn" title="Редактировать"><i class="fa-solid fa-pen-to-square"></i></button>
+      <button onclick="deleteListing('${esc(i.id)}')" class="icon-btn" title="Удалить"><i class="fa-solid fa-trash"></i></button>
+    </div>`;
+}
+
+function renderMarketplace() {
+  let items = applyCommon(listings.filter(i => i.type === 'market'));
+  if (currentMarketCategory !== 'all') items = items.filter(i => i.category === currentMarketCategory);
+  const sort = document.getElementById('priceSort').value;
+  if (sort === 'cheap') items.sort((a, b) => a.price - b.price);
+  else if (sort === 'expensive') items.sort((a, b) => b.price - a.price);
+  else items.sort((a, b) => b.createdAt - a.createdAt);
+  document.getElementById('market-count-badge').textContent = items.length;
+  const grid = document.getElementById('market-grid');
+  grid.innerHTML = items.length ? items.map((i, idx) => flyer(i, vkStrip(i), idx)).join('')
+    : emptyBlock('fa-box-open', 'Ничего не нашлось. Подай первое объявление, оно сразу появится у всех.');
+}
+
+function renderWorkshop() {
+  let items = applyCommon(listings.filter(i => i.type.startsWith('workshop')));
+  if (currentWorkshopCategory === 'offer') items = items.filter(i => i.type === 'workshop-offer');
+  if (currentWorkshopCategory === 'request') items = items.filter(i => i.type === 'workshop-request');
+  items.sort((a, b) => b.createdAt - a.createdAt);
+  const grid = document.getElementById('workshop-grid');
+  grid.innerHTML = items.length ? items.map((i, idx) => flyer(i, vkStrip(i), idx)).join('')
+    : emptyBlock('fa-wrench', 'Заявок пока нет. Предложи свои услуги или попроси о помощи.');
+}
+
+function renderMyListings() {
+  const mine = currentUser ? listings.filter(i => i.authorVk === currentUser.vk) : [];
+  document.getElementById('my-count').textContent = mine.length;
+  const badge = document.getElementById('my-listings-badge');
+  badge.textContent = mine.length; badge.classList.toggle('hidden', !mine.length);
+  const grid = document.getElementById('mylistings-grid');
+  grid.innerHTML = mine.length ? mine.map((i, idx) => flyer(i, myStrip(i), idx)).join('')
+    : emptyBlock('fa-folder-plus', 'У вас пока нет объявлений. Нажмите «Подать объявление».');
+}
+
+// ---------- ФОРМА ОБЪЯВЛЕНИЯ ----------
+function requireProfile() {
+  if (currentUser) return true;
+  showToast('Сначала заполните профиль'); openProfileModal(); return false;
+}
+function openListingModal(preset = 'market') {
+  if (!requireProfile()) return;
+  document.getElementById('form-listing').reset();
+  document.getElementById('edit-listing-id').value = '';
+  document.getElementById('form-preview').classList.add('hidden');
+  document.getElementById('listing-modal-title').textContent = 'Создать объявление';
+  document.getElementById('form-section').value = preset === 'workshop' ? 'workshop-request' : 'market';
+  openModal('modal-listing');
+}
+function previewFile() {
+  const f = document.getElementById('form-file').files[0];
+  const img = document.getElementById('form-preview');
+  if (!f) return img.classList.add('hidden');
+  img.src = URL.createObjectURL(f); img.classList.remove('hidden');
+}
+// Уменьшаем фото до 900px, чтобы оно быстро загружалось
+function resizeImage(file, max = 900) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      const k = Math.min(1, max / Math.max(img.width, img.height));
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      resolve(c.toDataURL('image/jpeg', 0.82));
+    };
+    img.onerror = reject;
+    img.src = URL.createObjectURL(file);
+  });
+}
+
+async function handleSaveListing(e) {
+  e.preventDefault();
+  if (!requireProfile()) return;
+  const btn = document.getElementById('save-btn');
+  btn.disabled = true; btn.textContent = 'Сохраняем...';
+  try {
+    const editId = document.getElementById('edit-listing-id').value;
+    const existing = listings.find(i => i.id === editId);
+    let image = document.getElementById('form-image').value || (existing ? existing.image : DEFAULT_IMG);
+    const file = document.getElementById('form-file').files[0];
+    if (file) {
+      const resized = await resizeImage(file);
+      image = demoMode ? resized : (await api('POST', '/api/upload', { data: resized })).url;
+    }
+
+    const payload = {
+      type: document.getElementById('form-section').value,
+      title: document.getElementById('form-title').value,
+      category: document.getElementById('form-category').value,
+      price: Number(document.getElementById('form-price').value),
+      location: document.getElementById('form-location').value,
+      desc: document.getElementById('form-desc').value,
+      image, authorName: currentUser.name, authorVk: currentUser.vk,
+      status: existing ? existing.status : 'active'
+    };
+    if (demoMode) {
+      if (editId) {
+        const idx = listings.findIndex(x => x.id === editId);
+        if (idx !== -1) listings[idx] = { ...listings[idx], ...payload };
+      } else {
+        listings.unshift({ id: 'demo-' + Date.now(), ...payload, createdAt: Date.now() });
+      }
+      saveDemoListings();
+    } else {
+      if (editId) await api('PUT', '/api/listings/' + encodeURIComponent(editId), payload);
+      else await api('POST', '/api/listings', payload);
+    }
+    showToast(editId ? 'Объявление обновлено' : 'Объявление опубликовано');
+    closeModal('modal-listing');
+    await loadListings();
+  } catch (err) { showToast(err.message || 'Не удалось сохранить'); }
+  btn.disabled = false; btn.textContent = 'Сохранить';
+}
+
+function editListing(id) {
+  const i = listings.find(x => x.id === id); if (!i) return;
+  openListingModal();
+  document.getElementById('listing-modal-title').textContent = 'Редактировать объявление';
+  document.getElementById('edit-listing-id').value = i.id;
+  document.getElementById('form-section').value = i.type;
+  document.getElementById('form-title').value = i.title;
+  document.getElementById('form-category').value = i.category;
+  document.getElementById('form-price').value = i.price;
+  document.getElementById('form-location').value = i.location;
+  document.getElementById('form-desc').value = i.desc;
+  const p = document.getElementById('form-preview'); p.src = i.image; p.classList.remove('hidden');
+}
+
+async function deleteListing(id) {
+  if (!confirm('Удалить это объявление?')) return;
+  try {
+    if (demoMode) {
+      listings = listings.filter(x => x.id !== id);
+      saveDemoListings();
+    } else {
+      await api('DELETE', `/api/listings/${encodeURIComponent(id)}?vk=${encodeURIComponent(currentUser.vk)}`);
+    }
+    showToast('Объявление удалено'); await loadListings();
+  } catch (err) { showToast(err.message); }
+}
+async function toggleListingStatus(id) {
+  const i = listings.find(x => x.id === id); if (!i) return;
+  try {
+    if (demoMode) {
+      i.status = i.status === 'sold' ? 'active' : 'sold';
+      saveDemoListings();
+    } else {
+      await api('PUT', '/api/listings/' + encodeURIComponent(id), { ...i, status: i.status === 'sold' ? 'active' : 'sold', authorVk: currentUser.vk });
+    }
+    showToast('Статус изменён'); await loadListings();
+  } catch (err) { showToast(err.message); }
+}
+
+// ---------- ДЕТАЛИ ----------
+function openDetailModal(id) {
+  const i = listings.find(x => x.id === id); if (!i) return;
+  document.getElementById('detail-content').innerHTML = `
+    <div class="space-y-4">
+      <img src="${esc(i.image || DEFAULT_IMG)}" class="w-full h-56 object-cover rounded-2xl shadow-sm" alt="">
+      <div>
+        <span class="chip" style="--tone-bg:rgba(11,122,75,0.12);--tone-text:#065f46;margin-bottom:4px">${i.type === 'market' ? 'Товар' : 'Мастерская'}</span>
+        <h2 class="text-xl font-bold text-slate-900 mt-1.5">${esc(i.title)}</h2>
+        <div class="text-2xl font-extrabold text-nstu-green mt-1">${esc(i.price)} ₽</div>
+      </div>
+      <p class="text-sm text-slate-700 bg-white/60 p-3.5 rounded-2xl border border-white/80 whitespace-pre-line leading-relaxed">${esc(i.desc)}</p>
+      <div class="text-xs text-slate-600 space-y-1.5 px-1">
+        <div><i class="fa-solid fa-location-dot text-nstu-green mr-1"></i> <b>Локация:</b> ${esc(i.location)}</div>
+        <div><i class="fa-regular fa-clock text-slate-400 mr-1"></i> <b>Опубликовано:</b> ${timeAgo(i.createdAt)}</div>
+      </div>
+      <div class="pt-3 border-t border-slate-900/10 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">${avatar(i.authorName, 'w-10 h-10 text-base')}
+          <div><div class="text-xs font-bold text-slate-800">${esc(i.authorName)}</div><div class="text-[11px] text-slate-400">Студент НГТУ</div></div></div>
+        <a href="${vkLink(i.authorVk)}" target="_blank" rel="noopener" class="vk-btn px-4 py-2.5 text-xs"><i class="fa-brands fa-vk text-base"></i> Написать в VK</a>
+      </div>
+    </div>`;
+  openModal('modal-detail');
+}
+
+
+// ---------- ИИ-МАСТЕР ----------
+const aiHistory = [];
+let aiPhoto = null, aiBusy = false, aiAbort = null;
+function aiSetBusy(b) {
+  aiBusy = b;
+  document.getElementById('ai-send').innerHTML = b ? '<i class="fa-solid fa-stop"></i><span class="hidden sm:inline">Стоп</span>' : '<i class="fa-solid fa-paper-plane"></i><span class="hidden sm:inline">Отправить</span>';
+}
+
+async function checkAi() {
+  const st = document.getElementById('ai-status');
+  if (demoMode) {
+    st.textContent = 'демо-режим';
+    st.className = 'chip ai-dot-off';
+    document.getElementById('ai-offline').classList.add('hidden');
+    return;
+  }
+  try {
+    const r = await api('GET', '/api/chat/status');
+    st.textContent = r.online ? 'ИИ на связи' : 'ИИ не запущен';
+    st.className = 'chip ' + (r.online ? 'ai-dot-on' : 'ai-dot-off');
+    document.getElementById('ai-offline').classList.toggle('hidden', r.online);
+  } catch { st.textContent = 'нет сервера'; st.className = 'chip ai-dot-off'; }
+}
+function mdLite(t) {
+  return esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`([^`\n]+)`/g, '<code>$1</code>').replace(/^#{1,4}\s*(.+)$/gm, '<b>$1</b>');
+}
+function aiAdd(role, text, img) {
+  const box = document.getElementById('ai-messages');
+  const d = document.createElement('div');
+  d.className = 'msg ' + role;
+  if (img) { const im = document.createElement('img'); im.src = img; im.alt = 'Ваше фото'; d.appendChild(im); }
+  const span = document.createElement('span');
+  if (role === 'assistant') span.innerHTML = mdLite(text); else span.textContent = text;
+  d.appendChild(span);
+  box.appendChild(d); box.scrollTop = box.scrollHeight;
+  return span;
+}
+async function aiPickPhoto(input) {
+  const f = input.files[0]; input.value = '';
+  if (!f) return;
+  try {
+    aiPhoto = await resizeImage(f, 768);
+    document.getElementById('ai-attach-img').src = aiPhoto;
+    document.getElementById('ai-attach').classList.remove('hidden');
+  } catch { showToast('Не удалось открыть фото'); }
+}
+function aiClearPhoto() { aiPhoto = null; document.getElementById('ai-attach').classList.add('hidden'); }
+
+async function aiSend(preset) {
+  if (aiBusy) { if (!preset && aiAbort) aiAbort.abort(); return; }
+  const input = document.getElementById('ai-input');
+  const text = (preset || input.value).trim();
+  if (!text && !aiPhoto) return;
+  aiSetBusy(true);
+  aiAbort = new AbortController();
+  const photo = aiPhoto;
+  const content = text || 'Посмотри на фото и подскажи, что не так.';
+  aiHistory.push({ role: 'user', content, image: photo });
+  aiAdd('user', content, photo);
+  input.value = ''; aiClearPhoto();
+  const out = aiAdd('assistant', '');
+  out.textContent = 'Думаю...';
+  let full = '';
+  try {
+    const messages = aiHistory.slice(-12).map((m, i, arr) => ({ role: m.role, content: m.content, image: i === arr.length - 1 ? m.image : undefined }));
+    const res = await fetch('/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ messages }), signal: aiAbort.signal });
+    if (!res.ok) { const e = await res.json().catch(() => ({})); throw new Error(e.error || 'Ошибка ИИ'); }
+    const reader = res.body.getReader(), dec = new TextDecoder();
+    let buf = '';
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buf += dec.decode(value, { stream: true });
+      const lines = buf.split('\n'); buf = lines.pop();
+      for (const line of lines) {
+        if (!line.startsWith('data:')) continue;
+        const data = line.slice(5).trim();
+        if (data === '[DONE]') continue;
+        try {
+          const delta = JSON.parse(data).choices?.[0]?.delta?.content;
+          if (delta) { full += delta; out.innerHTML = mdLite(full); const box = document.getElementById('ai-messages'); box.scrollTop = box.scrollHeight; }
+        } catch {}
+      }
+    }
+    if (!full) throw new Error('Модель вернула пустой ответ. Попробуйте ещё раз.');
+    if (full.includes('[Остановлено')) aiHistory.pop(); // зацикленный ответ в историю не берём
+    else aiHistory.push({ role: 'assistant', content: full });
+  } catch (err) {
+    if (err.name === 'AbortError') {
+      if (full.trim()) aiHistory.push({ role: 'assistant', content: full });
+      else { aiHistory.pop(); out.textContent = 'Остановлено.'; }
+    } else {
+      aiHistory.pop(); // убираем вопрос без ответа
+      out.textContent = err.message || 'Не удалось получить ответ';
+      checkAi();
+    }
+  }
+  aiSetBusy(false);
+}
+
+// ---------- УВЕДОМЛЕНИЯ ----------
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  document.getElementById('toast-text').textContent = msg;
+  t.classList.remove('hidden'); t.classList.add('flex');
+  requestAnimationFrame(() => t.classList.add('toast-show'));
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    t.classList.remove('toast-show');
+    setTimeout(() => {
+      if (!t.classList.contains('toast-show')) {
+        t.classList.add('hidden'); t.classList.remove('flex');
+      }
+    }, 260);
+  }, 3000);
+}
+</script>
+</body>
+</html>
